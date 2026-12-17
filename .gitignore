@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+# Binary previews are generated locally by tools/make_preview.py;
+# only preview/app-preview.svg is kept in the repo.
+preview/*.png
+preview/*.gif

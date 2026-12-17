@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeneLens — DNA sequence analysis demo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>🧬 GeneLens</h1>
+    <p>A small DNA sequence analysis tool. Paste a sequence (raw or FASTA),
+       or start with the built-in sample. Everything runs in your browser;
+       nothing is uploaded.</p>
+    <p class="disclaimer">Educational / research-learning tool — not for
+       clinical or diagnostic use.</p>
+  </header>
+
+  <label for="sequence">DNA sequence (A, C, G, T, N)</label>
+  <textarea id="sequence" rows="6" spellcheck="false"
+    placeholder=">my_gene&#10;ATGGCTAAATTTGGCCATGAATTCGGTACCTAA"></textarea>
+  <div class="actions">
+    <button id="analyze" type="button">Analyze</button>
+    <button id="sample" type="button">Load sample sequence</button>
+  </div>
+  <p id="error" role="alert"></p>
+  <section id="results" aria-live="polite"></section>
+
+  <footer>
+    <p>The Python CLI does more (primer checks, sequence comparison,
+       multi-record FASTA, JSON output): <code>python3 -m genelens --help</code></p>
+  </footer>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

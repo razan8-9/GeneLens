@@ -1,0 +1,3 @@
+# No dependencies. GeneLens uses only the Python 3.10+ standard library.
+# (Pillow is used only by tools/make_preview.py to render PNG/GIF previews,
+# and only if it happens to be installed.)
