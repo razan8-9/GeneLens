@@ -39,7 +39,9 @@ function parseInput(text) {
       seqLines.push(line);
     }
   }
-  const seq = seqLines.join("").replace(/\s+/g, "").toUpperCase();
+  // Strip whitespace and GenBank-style position numbers ("1 ATGGCT 60")
+  // so sequences copied from papers/databases paste cleanly on a phone.
+  const seq = seqLines.join("").replace(/[\s\d]+/g, "").toUpperCase();
   if (!seq) throw new Error("Paste a sequence first (or load the sample).");
   for (let i = 0; i < seq.length; i++) {
     if (!"ACGTN".includes(seq[i])) {
@@ -155,29 +157,67 @@ if (typeof document !== "undefined") {
       <h3>Protein (frame 0)</h3><pre>${esc(result.protein)}</pre>
       <h3>Open reading frames (≥30 nt, all 6 frames)</h3><ul>${orfs}</ul>
       <h3>Restriction sites</h3>
-      <table><thead><tr><th>Enzyme</th><th>Site</th><th>Position</th><th>Cut</th></tr></thead>
-      <tbody>${sites}</tbody></table>`;
+      <div class="table-wrap"><table><thead><tr><th>Enzyme</th><th>Site</th><th>Position</th><th>Cut</th></tr></thead>
+      <tbody>${sites}</tbody></table></div>`;
   }
 
-  function run() {
+  function run(scrollToResults) {
     try {
       $("error").textContent = "";
       render(analyze($("sequence").value));
+      // On a phone the results render below the fold; without scrolling,
+      // tapping Analyze looks like nothing happened.
+      if (scrollToResults && $("results").scrollIntoView) {
+        $("results").scrollIntoView({ block: "start" });
+      }
+      return true;
     } catch (err) {
       $("error").textContent = err.message;
-      $("results").innerHTML = "";
+      $("results").innerHTML =
+        '<p class="hint">Fix the sequence above, then tap Analyze again.</p>';
+      if (scrollToResults && $("error").scrollIntoView) {
+        $("error").scrollIntoView({ block: "center" });
+      }
+      return false;
     }
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    $("sequence").value = ">sample_teaching_sequence\n" + SAMPLE;
-    $("analyze").addEventListener("click", run);
-    $("sample").addEventListener("click", () => {
-      $("sequence").value = ">sample_teaching_sequence\n" + SAMPLE;
-      run();
-    });
-    run();
-  });
+  let initialized = false;
+  function init() {
+    if (initialized) return;
+    initialized = true;
+    try {
+      if (!$("sequence").value.trim()) {
+        $("sequence").value = ">sample_teaching_sequence\n" + SAMPLE;
+      }
+      $("analyze").addEventListener("click", () => run(true));
+      $("sample").addEventListener("click", () => {
+        $("sequence").value = ">sample_teaching_sequence\n" + SAMPLE;
+        run(true);
+      });
+      // Re-analyze as the user types/pastes when the input is valid, so
+      // the page visibly responds; errors wait for an explicit Analyze.
+      $("sequence").addEventListener("input", () => {
+        try {
+          $("error").textContent = "";
+          render(analyze($("sequence").value));
+        } catch (err) { /* mid-typing: keep last good results */ }
+      });
+      run(false);
+    } catch (err) {
+      const box = $("error");
+      if (box) box.textContent = "Could not start the demo: " + err.message;
+    }
+  }
+
+  // Do NOT rely solely on DOMContentLoaded: if this script executes after
+  // that event already fired (in-app webviews, cached/deferred injection),
+  // the listener would never run and both buttons would stay dead.
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 }
 
 if (typeof module !== "undefined" && module.exports) {

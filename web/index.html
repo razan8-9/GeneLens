@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeneLens — DNA sequence analysis demo</title>
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%AC%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
@@ -18,20 +19,30 @@
   </header>
 
   <label for="sequence">DNA sequence (A, C, G, T, N)</label>
-  <textarea id="sequence" rows="6" spellcheck="false"
-    placeholder=">my_gene&#10;ATGGCTAAATTTGGCCATGAATTCGGTACCTAA"></textarea>
+  <!-- Sample is prefilled in the markup (not only by JS) so the page is
+       never a dead empty box if app.js is blocked, cached stale, or fails.
+       autocapitalize/autocorrect off: phone keyboards must not "fix" DNA. -->
+  <textarea id="sequence" rows="6" spellcheck="false" autocomplete="off"
+    autocapitalize="off" autocorrect="off"
+    placeholder=">my_gene&#10;ATGGCTAAATTTGGCCATGAATTCGGTACCTAA">&gt;sample_teaching_sequence
+GAATTCATGGCTAAATTTGGCCATGAATTCGGTACCTAAGGATCCAAGCTTGCGGCCGCCTCGAGCTGCAGGTCGACGGTACCGAGCTCCCCGGG</textarea>
   <div class="actions">
     <button id="analyze" type="button">Analyze</button>
     <button id="sample" type="button">Load sample sequence</button>
   </div>
   <p id="error" role="alert"></p>
-  <section id="results" aria-live="polite"></section>
+  <noscript><p id="noscript">This demo needs JavaScript enabled to analyze
+    sequences — everything runs locally in your browser.</p></noscript>
+  <section id="results" aria-live="polite">
+    <p class="hint">Results appear here. Tap <strong>Analyze</strong> after
+       editing the sequence.</p>
+  </section>
 
   <footer>
     <p>The Python CLI does more (primer checks, sequence comparison,
        multi-record FASTA, JSON output): <code>python3 -m genelens --help</code></p>
   </footer>
 </main>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
